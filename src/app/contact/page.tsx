@@ -59,10 +59,22 @@ export default function ContactPage() {
     }
     setError("");
     setLoading(true);
-    // Simulate network delay for the contact form (no dedicated backend endpoint needed)
-    await new Promise((r) => setTimeout(r, 1200));
-    setLoading(false);
-    setSubmitted(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error ?? "Something went wrong. Please try again.");
+      }
+      setSubmitted(true);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Unexpected error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
